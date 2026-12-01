@@ -1,17 +1,19 @@
-/* MYSTER — renders content from data/content.js, notice accordion, gallery album scroll */
+/* MYSTER — renders data/content.js: mobile menu, next meeting, program timeline, notices, gallery, lightbox */
 (function () {
   'use strict';
 
-  var DATA = window.MYSTER || { notices: [], members: [], albums: [] };
+  var DATA = window.MYSTER || {};
+  ['meetings', 'notices', 'members', 'albums', 'institutions', 'homeGallery'].forEach(function (k) { DATA[k] = DATA[k] || []; });
   var PAGE = document.body.getAttribute('data-page') || 'home';
   var ROOT = document.body.getAttribute('data-root') || '';
   var IMG = ROOT + 'assets/img/';
   var NAV_OFFSET = 96;
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   /* Old single-page links (…/MYSTER/#about, #notice/web, #gallery/2412) → new pages */
   function legacyRedirect() {
     var old = (location.hash || '').replace(/^#\/?/, '').split('/');
-    var map = { about: '', members: '', notice: '', gallery: 'album-', contact: '' };
+    var map = { about: '', program: '', members: '', notice: '', gallery: 'album-', contact: '' };
     if (old[0] && map.hasOwnProperty(old[0])) {
       location.replace(old[0] + '/' + (old[1] ? '#' + map[old[0]] + old[1] : ''));
       return true;
@@ -25,6 +27,7 @@
 
   var ICON_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>';
   var ICON_UPRIGHT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>';
+  var ICON_CAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
 
   function $(sel) { return document.querySelector(sel); }
   function esc(s) {
@@ -34,39 +37,206 @@
   }
   function hashArg() { return decodeURIComponent((location.hash || '').slice(1)); }
 
-  /* Image slot: empty surface box until the file exists in assets/img/ */
-  function slot(src, alt, cls) {
-    return '<div class="slot' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(alt) + '">' +
+  /* ---------- dates ---------- */
+  function parseDate(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var TODAY = (function () { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dotDate(s) { var d = parseDate(s); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); }
+  function weekday(s) { return WEEK[parseDate(s).getDay()]; }
+  function daysLeft(s) { return Math.round((parseDate(s) - TODAY) / 86400000); }
+  function ddayLabel(n) { return n === 0 ? 'D-DAY' : 'D-' + n; }
+  function isUpcoming(m) { return parseDate(m.date) >= TODAY; }
+  function meetingName(m) { return '제' + m.no + '회 정기 모임' + (m.title ? ' · ' + m.title : ''); }
+
+  var MEETINGS = DATA.meetings.slice().sort(function (a, b) { return parseDate(a.date) - parseDate(b.date); });
+  var NEXT = MEETINGS.filter(isUpcoming)[0] || null;
+  var PAST = MEETINGS.filter(function (m) { return !isUpcoming(m); });
+
+  /* ---------- image slots ---------- */
+  function photoSrc(p) { return typeof p === 'string' ? p : (p && p.src) || ''; }
+  function slot(photo, alt, cls) {
+    var src = photoSrc(photo);
+    var fit = photo && photo.fit === 'contain' ? ' contain' : '';
+    return '<div class="slot' + fit + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(alt) + '">' +
       (src ? '<img src="' + esc(IMG + src) + '" alt="' + esc(alt) + '" loading="lazy">' : '') + '</div>';
   }
   function wireImages() {
     document.querySelectorAll('.slot > img').forEach(function (img) {
       var parent = img.parentNode;
       function fail() { img.remove(); }
-      function ok() { parent.removeAttribute('role'); parent.removeAttribute('aria-label'); }
+      function ok() { parent.removeAttribute('role'); parent.removeAttribute('aria-label'); parent.classList.add('zoomable'); }
       if (img.complete) { img.naturalWidth ? ok() : fail(); }
       else { img.addEventListener('error', fail); img.addEventListener('load', ok); }
     });
   }
 
+  /* ---------- lightbox ---------- */
+  var box;
+  function openLightbox(src, caption) {
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'lightbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<button type="button" aria-label="닫기">×</button><img alt=""><p></p>';
+      box.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') closeLightbox(); });
+      document.body.appendChild(box);
+    }
+    box.querySelector('img').src = src;
+    box.querySelector('img').alt = caption || '';
+    box.querySelector('p').textContent = caption || '';
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+    box.querySelector('button').focus();
+  }
+  function closeLightbox() { if (box) { box.hidden = true; document.body.style.overflow = ''; } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLightbox(); closeMenu(); } });
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest('.slot.zoomable, [data-full]');
+    if (!z || e.target.closest('a')) return;
+    var img = z.querySelector('img');
+    if (img) openLightbox(img.src, img.alt);
+  });
+
+  /* ---------- mobile menu ---------- */
+  var nav = $('.nav'), toggle = $('.nav-toggle');
+  function closeMenu() {
+    if (!nav || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', '메뉴 열기');
+  }
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var open = !nav.classList.contains('open');
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.nav')) closeMenu(); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(); });
+  }
+
+  /* ---------- talks ---------- */
+  function talksList(talks) {
+    if (!talks || !talks.length) return '';
+    return '<ul class="talks">' + talks.map(function (t) {
+      return '<li><span class="t">' + esc(t.title || '제목 추후 안내') + (t.tentative ? '<span class="tag">예정</span>' : '') + '</span>' +
+        '<span class="s">' + esc(t.speaker) + (t.affiliation ? ' · ' + esc(t.affiliation) : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
   /* ---------- home ---------- */
   function renderHome() {
+    var wrap = $('#home-next');
+    if (NEXT) {
+      var n = daysLeft(NEXT.date);
+      wrap.innerHTML = '<a class="next-card" href="' + ROOT + 'program/#next">' +
+        '<span class="dday"><small>NEXT</small><strong>' + ddayLabel(n) + '</strong></span>' +
+        '<span class="next-body"><span class="kicker">Next Meeting</span>' +
+        '<span class="title">' + esc(meetingName(NEXT)) + '</span>' +
+        '<span class="meta">' + dotDate(NEXT.date) + ' (' + weekday(NEXT.date) + ') ' + esc(NEXT.time || '') + (NEXT.venue ? ' · ' + esc(NEXT.venue) : '') + '</span></span>' +
+        '<span class="next-go"><span>프로그램 보기</span>' + ICON_RIGHT + '</span></a>';
+      wrap.hidden = false;
+    }
+
     $('#home-notices').innerHTML = DATA.notices.slice(0, 3).map(function (n) {
       return '<a class="notice-card" href="' + ROOT + 'notice/#' + esc(n.id) + '">' +
         '<span class="title">' + esc(n.title) + '</span>' +
         '<span class="date">' + esc(n.date) + '</span></a>';
     }).join('');
 
-    function feat(al, i, cls) {
-      if (!al) return '<div class="slot' + (cls ? ' ' + cls : '') + '"></div>';
-      var cap = '<a class="caption" href="' + ROOT + 'gallery/#album-' + esc(al.key) + '"><span>' +
-        esc(al.date) + ' · ' + esc(al.title) + '</span>' + ICON_RIGHT + '</a>';
-      return slot(al.photos[i], al.date + ' ' + al.title + ' 사진 ' + (i + 1), cls).replace(/<\/div>$/, cap + '</div>');
+    var byKey = {};
+    DATA.albums.forEach(function (al) { byKey[al.key] = al; });
+    var picks = DATA.homeGallery.map(function (p) { var al = byKey[p[0]]; return al && { al: al, i: (p[1] || 1) - 1 }; }).filter(Boolean);
+    if (!picks.length) picks = DATA.albums.slice(0, 3).map(function (al) { return { al: al, i: 0 }; });
+    function feat(p, cls) {
+      if (!p) return '<div class="slot' + (cls ? ' ' + cls : '') + '"></div>';
+      var cap = '<a class="caption" href="' + ROOT + 'gallery/#album-' + esc(p.al.key) + '"><span>' +
+        esc(p.al.date) + ' · ' + esc(p.al.title) + '</span>' + ICON_RIGHT + '</a>';
+      return slot(p.al.photos[p.i], p.al.date + ' ' + p.al.title + ' 사진 ' + (p.i + 1), cls).replace(/<\/div>$/, cap + '</div>');
     }
-    var a = DATA.albums;
-    $('#home-gallery').innerHTML =
-      feat(a[0], 0, 'feat-main') +
-      '<div class="feat-stack">' + feat(a[0], 1) + feat(a[1] || a[0], a[1] ? 0 : 2) + '</div>';
+    $('#home-gallery').innerHTML = feat(picks[0], 'feat-main') + '<div class="feat-stack">' + feat(picks[1]) + feat(picks[2]) + '</div>';
+  }
+
+  /* ---------- about ---------- */
+  function renderAbout() {
+    var talks = PAST.reduce(function (s, m) { return s + (m.talks ? m.talks.length : 0); }, 0);
+    var since = MEETINGS.length ? parseDate(MEETINGS[0].date).getFullYear() : '';
+    var stats = [
+      ['Since', since, ''],
+      ['정기 모임', PAST.length, '회'],
+      ['발표', talks, '편'],
+      ['참여 기관', DATA.institutions.length, '곳'],
+    ];
+    $('#about-stats').innerHTML = stats.map(function (s) {
+      return '<div><dt>' + s[0] + '</dt><dd>' + esc(s[1]) + (s[2] ? '<small>' + s[2] + '</small>' : '') + '</dd></div>';
+    }).join('');
+    $('#about-schedule').textContent = DATA.schedule || '';
+    $('#about-institutions').innerHTML = DATA.institutions.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('');
+  }
+
+  /* ---------- program ---------- */
+  function renderProgram() {
+    var box = $('#program-next');
+    var schedule = DATA.schedule ? '<p class="schedule-note">' + ICON_CAL + '<span>정기 모임은 ' + esc(DATA.schedule) + '에 열립니다.</span></p>' : '';
+    if (NEXT) {
+      var n = daysLeft(NEXT.date);
+      box.innerHTML =
+        '<div class="pn-date"><span class="kicker">Next Meeting</span>' +
+        '<span class="no">제' + NEXT.no + '회 정기 모임' + (NEXT.title ? ' · ' + esc(NEXT.title) : '') + '</span>' +
+        '<span class="big">' + dotDate(NEXT.date) + '</span>' +
+        '<span class="when">' + weekday(NEXT.date) + '요일 ' + esc(NEXT.time || '') + '</span>' +
+        '<span class="pill">' + ddayLabel(n) + '</span></div>' +
+        '<div class="pn-body"><dl class="pn-info">' +
+        '<dt>장소</dt><dd>' + esc(NEXT.venue || '추후 안내') + (NEXT.venueNote ? '<small>' + esc(NEXT.venueNote) + '</small>' : '') + '</dd>' +
+        (NEXT.host ? '<dt>주관</dt><dd>' + esc(NEXT.host) + '</dd>' : '') +
+        '</dl><div><h3>Program</h3>' + (talksList(NEXT.talks) || '<p class="s">프로그램은 추후 안내합니다.</p>') + '</div>' + schedule + '</div>';
+    } else {
+      box.innerHTML = '<div class="pn-body">' + schedule + '<p>다음 모임 일정은 확정되는 대로 안내합니다.</p></div>';
+    }
+
+    var years = {};
+    MEETINGS.forEach(function (m) { var y = parseDate(m.date).getFullYear(); (years[y] = years[y] || []).push(m); });
+    var order = Object.keys(years).sort(function (a, b) { return b - a; });
+
+    $('#year-chips').innerHTML = order.map(function (y) { return '<a href="#y' + y + '">' + y + '</a>'; }).join('');
+    $('#timeline').innerHTML = order.map(function (y) {
+      var items = years[y].slice().sort(function (a, b) { return parseDate(b.date) - parseDate(a.date); });
+      return '<section class="tl-year" id="y' + y + '"><div class="tl-year-label"><span>' + y + '</span></div><ol class="tl-entries">' +
+        items.map(function (m) {
+          var up = isUpcoming(m);
+          var d = parseDate(m.date);
+          var meta = [m.venue, m.online ? '온라인 병행' : '', m.attendees ? '참석 ' + m.attendees + '명' : ''].filter(Boolean)
+            .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+          var thumbs = (m.images || []).map(function (src, i) {
+            return '<button type="button" data-full><img src="' + esc(IMG + src) + '" alt="' + esc('제' + m.no + '회 정기 모임 자료 ' + (i + 1)) + '" loading="lazy" onerror="this.parentNode.remove()"></button>';
+          }).join('');
+          return '<li class="tl-entry reveal' + (up ? ' upcoming' : '') + '"><div class="tl-main">' +
+            '<span class="tl-date">' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' (' + weekday(m.date) + ')' + (up ? '<span class="tag tag-soon">예정</span>' : '') + '</span>' +
+            '<span class="tl-title">' + esc(meetingName(m)) + '</span>' +
+            (meta ? '<span class="tl-meta">' + meta + '</span>' : '') + talksList(m.talks) + '</div>' +
+            (thumbs ? '<div class="tl-thumbs">' + thumbs + '</div>' : '') + '</li>';
+        }).join('') + '</ol></section>';
+    }).join('');
+
+    if ('IntersectionObserver' in window) {
+      var chips = document.querySelectorAll('#year-chips a');
+      var yearObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          en.target.classList.toggle('in-view', en.isIntersecting);
+          if (en.isIntersecting) chips.forEach(function (c) { c.classList.toggle('active', c.getAttribute('href') === '#' + en.target.id); });
+        });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      document.querySelectorAll('.tl-year').forEach(function (el) { yearObs.observe(el); });
+      var revealObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('shown'); revealObs.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.reveal').forEach(function (el) { revealObs.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('shown'); });
+    }
+    if (location.hash) scrollToHash();
   }
 
   /* ---------- members ---------- */
@@ -76,9 +246,11 @@
         if (!href) return '';
         return '<a class="link-btn" href="' + esc(href) + '"' + (href !== '#' ? ' target="_blank" rel="noopener"' : '') + '><span>' + label + '</span>' + ICON_UPRIGHT + '</a>';
       };
+      var links = link('Home', m.home) + link('ORCID', m.orcid);
       return '<article class="member">' + slot(m.photo, m.name + ' 사진') +
-        '<div class="info"><span class="name">' + esc(m.name) + '</span><span class="affil">' + esc(m.affiliation) + '</span></div>' +
-        '<div class="links">' + link('Home', m.home) + link('ORCID', m.orcid) + '</div></article>';
+        '<div class="info"><span class="name">' + esc(m.name) + (m.role ? '<span class="tag role">' + esc(m.role) + '</span>' : '') + '</span>' +
+        '<span class="affil">' + esc(m.affiliation) + '</span></div>' +
+        (links ? '<div class="links">' + links + '</div>' : '') + '</article>';
     }).join('');
   }
 
@@ -119,7 +291,9 @@
         }).join('') + '</div></section>';
     }).join('');
   }
-  function scrollToAlbum() {
+
+  /* scroll to #id below the sticky nav (content is rendered by JS, so the browser can't do it on load) */
+  function scrollToHash() {
     var el = document.getElementById(hashArg());
     if (!el) return;
     var offset = Math.max(NAV_OFFSET, $('.nav').offsetHeight + 16);
@@ -127,18 +301,16 @@
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
     });
   }
-  function initGallery() {
-    renderGallery();
-    if (location.hash) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      scrollToAlbum();
-    }
-    window.addEventListener('hashchange', scrollToAlbum);
-  }
 
   if (PAGE === 'home') renderHome();
+  if (PAGE === 'about') renderAbout();
+  if (PAGE === 'program') { renderProgram(); window.addEventListener('hashchange', scrollToHash); }
   if (PAGE === 'members') renderMembers();
   if (PAGE === 'notice') initNotice();
-  if (PAGE === 'gallery') initGallery();
+  if (PAGE === 'gallery') {
+    renderGallery();
+    if (location.hash) { window.scrollTo({ top: 0, behavior: 'instant' }); scrollToHash(); }
+    window.addEventListener('hashchange', scrollToHash);
+  }
   wireImages();
 })();
