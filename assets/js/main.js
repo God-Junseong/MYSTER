@@ -209,14 +209,10 @@
           var d = parseDate(m.date);
           var meta = [m.venue, m.online ? '온라인 병행' : ''].filter(Boolean)
             .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-          var thumbs = (m.images || []).map(function (src, i) {
-            return '<button type="button" data-full><img src="' + esc(IMG + src) + '" alt="' + esc('제' + m.no + '회 정기 모임 자료 ' + (i + 1)) + '" loading="lazy" onerror="this.parentNode.remove()"></button>';
-          }).join('');
           return '<li class="tl-entry reveal' + (up ? ' upcoming' : '') + '"><div class="tl-main">' +
             '<span class="tl-date">' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' (' + weekday(m.date) + ')' + (up ? '<span class="tag tag-soon">예정</span>' : '') + '</span>' +
             '<span class="tl-title">' + esc(meetingName(m)) + '</span>' +
-            (meta ? '<span class="tl-meta">' + meta + '</span>' : '') + talksList(m.talks) + '</div>' +
-            (thumbs ? '<div class="tl-thumbs">' + thumbs + '</div>' : '') + '</li>';
+            (meta ? '<span class="tl-meta">' + meta + '</span>' : '') + talksList(m.talks) + '</div></li>';
         }).join('') + '</ol></section>';
     }).join('');
 

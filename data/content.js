@@ -17,7 +17,6 @@ window.MYSTER = {
 
   /* 정기 모임 ----------------------------------------------------
    * talks: 발표 목록. 확정 전 발표는 tentative: true 를 붙이면 '예정'으로 표시됩니다.
-   * images: 포스터·사진 (assets/img/ 기준 경로). 연혁에 썸네일로 보입니다.
    */
   meetings: [
     {
@@ -27,7 +26,6 @@ window.MYSTER = {
         { speaker: '정유성', affiliation: '서울대', title: 'Rationalized model selection in physiologically-based pharmacokinetic modeling: Theoretical basis on the rate of tissue distribution' },
         { speaker: '임동석', affiliation: '가톨릭대', title: 'Debate on Vz and Vdss' },
       ],
-      images: ['gallery/2004-2.png', 'gallery/2004-1.jpg'],
     },
     {
       no: 2, date: '2020-06-30', time: '16:00', venue: '화상회의 (Zoom)', attendees: 20,
@@ -35,7 +33,6 @@ window.MYSTER = {
         { speaker: '이우열', affiliation: '연세대', title: 'Methodological aspect of TMDD modeling for the first-in-human dose extrapolation from preclinical data' },
         { speaker: '배균섭', affiliation: '울산대, 서울아산병원', title: 'sasLM R package and bioequivalence data analysis' },
       ],
-      images: ['gallery/2006-1.png'],
     },
     {
       no: 3, date: '2022-06-08', time: '16:00', venue: '서울대학교 약학대학 하나홀', online: true, attendees: 30,
@@ -69,7 +66,6 @@ window.MYSTER = {
         { speaker: '한성필', affiliation: '가톨릭의대', title: '2023 ACoP14 (American Conference on Pharmacometrics): 학회 및 워크샵 주요 내용' },
         { speaker: '최수인', affiliation: '가톨릭의대', title: 'Modeling of Microphysiological Systems to Simulate Human Pharmacokinetics' },
       ],
-      images: ['gallery/2311-1.png'],
     },
     {
       no: 8, date: '2024-12-05', time: '16:00', venue: '호텔페이토강남 2층 페이토홀', attendees: 25,
