@@ -473,3 +473,35 @@ main { flex: 1; }
   .nb-grid { grid-template-columns: 1fr; }
   .nb-poster { max-width: 280px; }
 }
+
+/* — members: photo with detail panel that slides up (hover on desktop, tap on mobile) — */
+.member-photo { position: relative; aspect-ratio: 274 / 301; background: var(--color-surface); overflow: hidden; cursor: pointer; }
+.member-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.member-detail {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
+  padding: 24px 22px 64px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--navy) 55%, transparent) 0%, color-mix(in srgb, var(--navy) 94%, transparent) 45%);
+  color: #ffffff;
+  transform: translateY(100%); transition: transform .45s cubic-bezier(.2,.7,.2,1);
+}
+.md-label { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+.md-label + * { margin-bottom: 10px; }
+.md-major { font-size: 17px; font-weight: 700; line-height: 1.45; }
+.md-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.5; color: color-mix(in srgb, #ffffff 88%, transparent); }
+.md-list li::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--sky); margin-right: 10px; vertical-align: 2px; }
+.member-toggle {
+  position: absolute; right: 0; bottom: 0; z-index: 2; width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; background: var(--color-accent); color: #ffffff;
+}
+.member-toggle svg { transition: transform .3s; }
+.member-photo.open .member-detail, .member-photo:focus-within .member-detail { transform: none; }
+.member-photo.open .member-toggle svg, .member-photo:focus-within .member-toggle svg { transform: rotate(45deg); }
+@media (hover: hover) {
+  .member-photo:hover .member-detail { transform: none; }
+  .member-photo:hover .member-toggle svg { transform: rotate(45deg); }
+  .member-photo:hover > img { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .member-detail, .member-photo > img, .member-toggle svg { transition: none; }
+}

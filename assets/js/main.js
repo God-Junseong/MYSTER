@@ -271,29 +271,45 @@
         });
       }, { rootMargin: '-40% 0px -55% 0px' });
       document.querySelectorAll('.tl-year').forEach(function (el) { yearObs.observe(el); });
-      var revealObs = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('shown'); revealObs.unobserve(en.target); } });
-      }, { rootMargin: '0px 0px -10% 0px' });
-      document.querySelectorAll('.reveal').forEach(function (el) { revealObs.observe(el); });
-    } else {
-      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('shown'); });
     }
     if (location.hash) scrollToHash();
   }
 
   /* ---------- members ---------- */
+  var ICON_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   function renderMembers() {
-    $('#members-grid').innerHTML = DATA.members.map(function (m) {
+    $('#members-grid').innerHTML = DATA.members.map(function (m, k) {
       var link = function (label, href) {
         if (!href) return '';
         return '<a class="link-btn" href="' + esc(href) + '"' + (href !== '#' ? ' target="_blank" rel="noopener"' : '') + '><span>' + label + '</span>' + ICON_UPRIGHT + '</a>';
       };
       var links = link('Home', m.home) + link('ORCID', m.orcid);
-      return '<article class="member">' + slot(m.photo, m.name + ' 사진') +
-        '<div class="info"><span class="name">' + esc(m.name) + (m.role ? '<span class="tag role">' + esc(m.role) + '</span>' : '') + '</span>' +
+      var full = m.name + (m.degree ? ', ' + m.degree : '');
+      var interests = (m.interests || []).filter(Boolean);
+      var detail =
+        (m.major ? '<span class="md-label">Major</span><p class="md-major">' + esc(m.major) + '</p>' : '') +
+        (interests.length ? '<span class="md-label">Research Interests</span><ul class="md-list">' + interests.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '');
+      var id = 'member-detail-' + k;
+      return '<article class="member reveal" style="transition-delay:' + (k % 4) * 90 + 'ms">' +
+        '<div class="member-photo">' +
+          (m.photo ? '<img src="' + esc(IMG + m.photo) + '" alt="' + esc(full) + '" loading="lazy" onerror="this.remove()">' : '') +
+          (detail ? '<div class="member-detail" id="' + id + '">' + detail + '</div>' +
+            '<button type="button" class="member-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc(full) + ' 전공·관심 분야 보기">' + ICON_PLUS + '</button>' : '') +
+        '</div>' +
+        '<div class="info"><span class="name">' + esc(full) + (m.role ? '<span class="tag role">' + esc(m.role) + '</span>' : '') + '</span>' +
         '<span class="affil">' + esc(m.affiliation) + '</span></div>' +
         (links ? '<div class="links">' + links + '</div>' : '') + '</article>';
     }).join('');
+    $('#members-grid').addEventListener('click', function (e) {
+      var photo = e.target.closest('.member-photo');
+      if (!photo || !photo.querySelector('.member-detail')) return;
+      var open = !photo.classList.contains('open');
+      document.querySelectorAll('.member-photo.open').forEach(function (p) {
+        p.classList.remove('open'); p.querySelector('.member-toggle').setAttribute('aria-expanded', 'false');
+      });
+      photo.classList.toggle('open', open);
+      photo.querySelector('.member-toggle').setAttribute('aria-expanded', String(open));
+    });
   }
 
   /* ---------- notice: one open at a time, click again to close ---------- */
@@ -382,4 +398,14 @@
     window.addEventListener('hashchange', scrollToHash);
   }
   wireImages();
+
+  /* fade-up on scroll for anything marked .reveal */
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('shown'); }); return; }
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('shown'); obs.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    els.forEach(function (el) { obs.observe(el); });
+  })();
 })();

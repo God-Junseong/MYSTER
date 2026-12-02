@@ -106,12 +106,25 @@ window.MYSTER = {
     { id: 'meeting-1', meeting: 1, date: '2020.04.21', title: 'MYSTER 2020 Kickoff Meeting', poster: 'notices/poster-2004.jpg' },
   ],
 
-  /* 교수진: photo는 assets/img/ 기준 경로, home/orcid는 링크 주소입니다. */
+  /* 교수진 ---------------------------------------------------------
+   * name: 이름(영문), degree: 학위, affiliation: 소속(작은 단위 → 큰 단위 순)
+   * major: 전공, interests: 관심 분야 목록(비우면 표시하지 않음)
+   * photo: assets/img/ 기준 경로, home/orcid: 링크(비우면 버튼 숨김)
+   * 사진에 마우스를 올리거나(모바일은 탭) 하면 전공·관심 분야 패널이 올라옵니다.
+   */
   members: [
-    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-1.jpg', home: '#', orcid: '#' },
-    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-2.jpg', home: '#', orcid: '#' },
-    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-3.jpg', home: '#', orcid: '#' },
-    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-4.jpg', home: '#', orcid: '#' },
+    {
+      name: 'Wooin Lee', degree: 'Ph.D.',
+      affiliation: 'College of Pharmacy, Seoul National University',
+      major: 'Molecular Biopharmaceutics & Pharmacokinetics',
+      interests: [],
+      photo: 'members/wooin-lee.jpg',
+      home: 'https://sites.google.com/view/wlabsnu/',
+      orcid: 'https://orcid.org/0000-0001-7805-869X',
+    },
+    { name: '이름', degree: 'Ph.D.', affiliation: '소속 대학교', major: '전공', interests: ['관심 분야 1', '관심 분야 2'], photo: '', home: '', orcid: '' },
+    { name: '이름', degree: 'Ph.D.', affiliation: '소속 대학교', major: '전공', interests: ['관심 분야 1', '관심 분야 2'], photo: '', home: '', orcid: '' },
+    { name: '이름', degree: 'Ph.D.', affiliation: '소속 대학교', major: '전공', interests: ['관심 분야 1', '관심 분야 2'], photo: '', home: '', orcid: '' },
   ],
 
   /* 갤러리 앨범: 날짜(date: 'YYYY.MM') 기준으로 최신 앨범이 자동으로 위에 옵니다.
