@@ -3,7 +3,7 @@
   'use strict';
 
   var DATA = window.MYSTER || {};
-  ['meetings', 'notices', 'members', 'albums', 'institutions', 'homeGallery'].forEach(function (k) { DATA[k] = DATA[k] || []; });
+  ['meetings', 'notices', 'members', 'albums', 'institutions'].forEach(function (k) { DATA[k] = DATA[k] || []; });
   var PAGE = document.body.getAttribute('data-page') || 'home';
   var ROOT = document.body.getAttribute('data-root') || '';
   var IMG = ROOT + 'assets/img/';
@@ -48,6 +48,8 @@
   function isUpcoming(m) { return parseDate(m.date) >= TODAY; }
   function meetingName(m) { return '제' + m.no + '회 정기 모임' + (m.title ? ' · ' + m.title : ''); }
 
+  /* albums: newest first by 'YYYY.MM' regardless of order in content.js */
+  var ALBUMS = DATA.albums.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   var MEETINGS = DATA.meetings.slice().sort(function (a, b) { return parseDate(a.date) - parseDate(b.date); });
   var NEXT = MEETINGS.filter(isUpcoming)[0] || null;
   var PAST = MEETINGS.filter(function (m) { return !isUpcoming(m); });
@@ -146,10 +148,8 @@
         '<span class="date">' + esc(n.date) + '</span></a>';
     }).join('');
 
-    var byKey = {};
-    DATA.albums.forEach(function (al) { byKey[al.key] = al; });
-    var picks = DATA.homeGallery.map(function (p) { var al = byKey[p[0]]; return al && { al: al, i: (p[1] || 1) - 1 }; }).filter(Boolean);
-    if (!picks.length) picks = DATA.albums.slice(0, 3).map(function (al) { return { al: al, i: 0 }; });
+    var picks = [];
+    ALBUMS.forEach(function (al) { (al.photos || []).forEach(function (ph, i) { if (picks.length < 3) picks.push({ al: al, i: i }); }); });
     function feat(p, cls) {
       if (!p) return '<div class="slot' + (cls ? ' ' + cls : '') + '"></div>';
       var cap = '<a class="caption" href="' + ROOT + 'gallery/#album-' + esc(p.al.key) + '"><span>' +
@@ -298,7 +298,8 @@
 
   /* ---------- gallery ---------- */
   function renderGallery() {
-    $('#gallery-wrap').innerHTML = DATA.albums.map(function (al) {
+    if (!ALBUMS.length) { $('#gallery-wrap').innerHTML = '<p class="empty-note">사진을 준비하고 있습니다.</p>'; return; }
+    $('#gallery-wrap').innerHTML = ALBUMS.map(function (al) {
       return '<section class="album" id="album-' + esc(al.key) + '">' +
         '<div class="album-head"><span class="date">' + esc(al.date) + '</span><span class="title">' + esc(al.title) + '</span></div>' +
         '<div class="album-grid">' + al.photos.map(function (p, i) {

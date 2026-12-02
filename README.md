@@ -15,7 +15,7 @@ Multidisciplinary Young Scientists Talk Exposure-Response — https://god-junseo
 - **사진**: `assets/img/`에 넣고 `data/content.js`에 경로를 적습니다(없으면 빈 회색 박스). 포스터처럼 잘리면 안 되는 이미지는 `{ src: '...', fit: 'contain' }`으로 적습니다. 사진을 누르면 크게 볼 수 있습니다.
   - `hero.jpg`: 홈 상단 배경 사진(없으면 노출-반응 곡선 그래픽만 보임)
   - `members/prof-1.jpg` … `prof-4.jpg`
-  - `gallery/…`
+  - `gallery/…`: 앨범 사진. 최신 앨범이 자동으로 위에 오고, 홈에는 최신 사진 3장(첫 장이 큰 박스)이 나옵니다.
 
 ## 로고
 `assets/img/favicon.svg`: 세로축(파랑) + 가로축 위의 노출-반응(Emax) 곡선과 EC50 점. 이름의 Exposure-Response에서 따왔습니다.

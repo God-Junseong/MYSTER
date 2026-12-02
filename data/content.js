@@ -113,16 +113,13 @@ window.MYSTER = {
     { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-4.jpg', home: '#', orcid: '#' },
   ],
 
-  /* 갤러리 앨범: 위에 있을수록 최신 앨범입니다.
-   * 사진은 경로 문자열로 적고, 포스터처럼 잘리면 안 되는 이미지는 { src: '...', fit: 'contain' } 으로 적습니다. */
+  /* 갤러리 앨범: 날짜(date: 'YYYY.MM') 기준으로 최신 앨범이 자동으로 위에 옵니다.
+   * 홈 화면 미리보기에는 가장 최신 사진 3장이 나오고, 그중 첫 장이 큰 박스입니다
+   * (최신 앨범의 1·2·3번 사진, 사진이 모자라면 그다음 앨범에서 이어서 가져옵니다).
+   * 사진은 assets/img/gallery/ 에 넣고 경로를 적습니다. 포스터처럼 잘리면 안 되는 이미지는
+   * { src: 'gallery/파일명.png', fit: 'contain' } 으로 적습니다.
+   * 예) { key: '2412', date: '2024.12', title: '제8회 정기 모임', photos: ['gallery/2412-1.jpg', 'gallery/2412-2.jpg'] },
+   */
   albums: [
-    { key: '2412', date: '2024.12', title: '제8회 정기 모임', photos: ['gallery/2412-1.jpg', 'gallery/2412-2.jpg', 'gallery/2412-3.jpg'] },
-    { key: '2311', date: '2023.11', title: '제7회 정기 모임', photos: ['gallery/2311-1.png'] },
-    { key: '2206', date: '2022.06', title: '제3회 정기 모임', photos: ['gallery/2206-1.jpg', 'gallery/2206-2.jpg', 'gallery/2206-3.jpg'] },
-    { key: '2006', date: '2020.06', title: '제2회 정기 모임', photos: [{ src: 'gallery/2006-1.png', fit: 'contain' }] },
-    { key: '2004', date: '2020.04', title: 'Kickoff Meeting', photos: ['gallery/2004-1.jpg', { src: 'gallery/2004-2.png', fit: 'contain' }] },
   ],
-
-  /* 홈 화면 갤러리 미리보기 3장: [앨범 key, 사진 순번(1부터)] — 첫 번째가 큰 타일입니다. */
-  homeGallery: [['2004', 1], ['2311', 1], ['2004', 2]],
 };
