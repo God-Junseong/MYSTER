@@ -136,7 +136,7 @@
         '<span class="next-body"><span class="kicker">Next Meeting</span>' +
         '<span class="title">' + esc(meetingName(NEXT)) + '</span>' +
         '<span class="meta">' + dotDate(NEXT.date) + ' (' + weekday(NEXT.date) + ') ' + esc(NEXT.time || '') + (NEXT.venue ? ' · ' + esc(NEXT.venue) : '') + '</span></span>' +
-        '<span class="next-go"><span>프로그램 보기</span>' + ICON_RIGHT + '</span></a>';
+        '<span class="next-go"><span>자세히 보기</span>' + ICON_RIGHT + '</span></a>';
       wrap.hidden = false;
     }
 
@@ -166,7 +166,7 @@
     var stats = [
       ['Since', since, ''],
       ['정기 모임', PAST.length, '회'],
-      ['발표', talks, '편'],
+      ['발표', talks, '번'],
       ['참여 기관', DATA.institutions.length, '곳'],
     ];
     $('#about-stats').innerHTML = stats.map(function (s) {
@@ -207,7 +207,7 @@
         items.map(function (m) {
           var up = isUpcoming(m);
           var d = parseDate(m.date);
-          var meta = [m.venue, m.online ? '온라인 병행' : '', m.attendees ? '참석 ' + m.attendees + '명' : ''].filter(Boolean)
+          var meta = [m.venue, m.online ? '온라인 병행' : ''].filter(Boolean)
             .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
           var thumbs = (m.images || []).map(function (src, i) {
             return '<button type="button" data-full><img src="' + esc(IMG + src) + '" alt="' + esc('제' + m.no + '회 정기 모임 자료 ' + (i + 1)) + '" loading="lazy" onerror="this.parentNode.remove()"></button>';
@@ -256,13 +256,32 @@
 
   /* ---------- notice: one open at a time, click again to close ---------- */
   var openNotice = null;
+  function koTime(t) {
+    if (!t) return '';
+    var p = t.split(':'), h = +p[0], m = +p[1];
+    return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + '시' + (m ? ' ' + m + '분' : '');
+  }
+  function koDate(s) { var d = parseDate(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + weekday(s) + ')'; }
+  function noticeBody(n) {
+    var m = n.meeting ? DATA.meetings.filter(function (x) { return x.no === n.meeting; })[0] : null;
+    if (!m) return '<p>' + esc(n.body) + '</p>';
+    var info = '<dl class="nb-info"><dt>일시</dt><dd>' + koDate(m.date) + ' ' + koTime(m.time) + '</dd>' +
+      '<dt>장소</dt><dd>' + esc(m.venue || '추후 안내') + (m.online ? ' (온라인 병행)' : '') + (m.venueNote ? ' · ' + esc(m.venueNote) : '') + '</dd>' +
+      (m.host ? '<dt>주관</dt><dd>' + esc(m.host) + '</dd>' : '') + '</dl>';
+    var talks = (m.talks || []).map(function (t, i) {
+      return '<div class="nb-talk"><span class="n">' + pad(i + 1) + '</span><div><span class="t">' + esc(t.title || '제목 추후 안내') +
+        (t.tentative ? '<span class="tag">예정</span>' : '') + '</span><span class="s">' + esc(t.speaker) + (t.affiliation ? ' · ' + esc(t.affiliation) : '') + '</span></div></div>';
+    }).join('');
+    return (n.body ? '<p>' + esc(n.body) + '</p>' : '') + info + talks +
+      '<a class="nb-more" href="' + ROOT + 'program/#y' + parseDate(m.date).getFullYear() + '"><span>Program에서 보기</span>' + ICON_RIGHT + '</a>';
+  }
   function renderNotices() {
     $('#notice-list').innerHTML = DATA.notices.map(function (n, i) {
       var isOpen = openNotice === n.id;
       return '<div class="notice-item">' +
         '<a class="notice-toggle notice-row-grid" href="#' + esc(n.id) + '" data-notice="' + esc(n.id) + '" aria-expanded="' + isOpen + '">' +
         '<span class="no">' + (DATA.notices.length - i) + '</span><span class="title">' + esc(n.title) + '</span><span class="date">' + esc(n.date) + '</span></a>' +
-        (isOpen ? '<div class="notice-body"><p>' + esc(n.body) + '</p></div>' : '') +
+        (isOpen ? '<div class="notice-body">' + noticeBody(n) + '</div>' : '') +
         '</div>';
     }).join('');
   }

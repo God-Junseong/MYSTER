@@ -91,28 +91,30 @@ window.MYSTER = {
     },
   ],
 
-  /* 공지사항: 위에 있을수록 최신 글입니다. 번호(No.)는 자동으로 매겨집니다. */
+  /* 공지사항: 위에 있을수록 최신 글입니다. 번호(No.)는 자동으로 매겨집니다.
+   * meeting: 회차를 적으면 그 모임의 일시·장소·발표 목록이 본문에 자동으로 붙습니다(제목·본문은 직접 적어도 됩니다). */
   notices: [
     {
-      id: 'meeting-9',
+      id: 'meeting-9', meeting: 9, date: '2026.12.01',
       title: '제9회 MYSTER 정기 모임 안내 (2027.01.28)',
-      date: '2026.12.01',
-      body: '제9회 정기 모임이 2027년 1월 28일(목) 오후 4시, 서울대학교에서 열립니다. 세부 장소와 프로그램은 확정되는 대로 Program 페이지에 안내합니다.',
+      body: '제9회 정기 모임이 서울대학교에서 열립니다. 세부 장소와 프로그램은 확정되는 대로 안내합니다.',
     },
-    {
-      id: 'web',
-      title: 'MYSTER 홈페이지를 오픈했습니다',
-      date: '2026.11.22',
-      body: '미팅 소식, 멤버, 사진을 이곳에서 확인하실 수 있습니다.',
-    },
+    { id: 'meeting-8', meeting: 8, date: '2024.12.05', title: '제8회 MYSTER 정기 모임' },
+    { id: 'meeting-7', meeting: 7, date: '2023.11.24', title: '제7회 MYSTER 정기 모임' },
+    { id: 'meeting-6', meeting: 6, date: '2023.03.29', title: '제6회 MYSTER 정기 모임' },
+    { id: 'meeting-5', meeting: 5, date: '2022.12.12', title: '제5회 MYSTER 정기 모임' },
+    { id: 'meeting-4', meeting: 4, date: '2022.09.21', title: '제4회 MYSTER 정기 모임' },
+    { id: 'meeting-3', meeting: 3, date: '2022.06.08', title: '제3회 MYSTER 정기 모임' },
+    { id: 'meeting-2', meeting: 2, date: '2020.06.30', title: '제2회 MYSTER 정기 모임' },
+    { id: 'meeting-1', meeting: 1, date: '2020.04.21', title: 'MYSTER 2020 Kickoff Meeting' },
   ],
 
-  /* 교수진: photo는 assets/img/ 기준 경로, home/orcid는 링크 주소입니다(비우면 버튼이 숨겨집니다). */
+  /* 교수진: photo는 assets/img/ 기준 경로, home/orcid는 링크 주소입니다. */
   members: [
-    { name: '임동석', role: 'Moderator', affiliation: '가톨릭대학교 의과대학', photo: 'members/prof-1.jpg', home: '', orcid: '' },
-    { name: '이우인', role: 'Co-Moderator', affiliation: '서울대학교', photo: 'members/prof-2.jpg', home: '', orcid: '' },
-    { name: '배균섭', role: '', affiliation: '울산대학교 의과대학 · 서울아산병원', photo: 'members/prof-3.jpg', home: '', orcid: '' },
-    { name: '한성필', role: '', affiliation: '가톨릭대학교 의과대학', photo: 'members/prof-4.jpg', home: '', orcid: '' },
+    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-1.jpg', home: '#', orcid: '#' },
+    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-2.jpg', home: '#', orcid: '#' },
+    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-3.jpg', home: '#', orcid: '#' },
+    { name: '이름, Ph.D.', affiliation: '소속 대학교', photo: 'members/prof-4.jpg', home: '#', orcid: '#' },
   ],
 
   /* 갤러리 앨범: 위에 있을수록 최신 앨범입니다.
