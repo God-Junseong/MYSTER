@@ -277,7 +277,35 @@
 
   /* ---------- members ---------- */
   var ICON_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  /* Alternate layout for comparison: /members/?view=profile — large photo + bio rows, revealed on scroll */
+  function renderProfiles() {
+    var grid = $('#members-grid');
+    grid.className = 'profiles';
+    grid.innerHTML = DATA.members.map(function (m, k) {
+      var full = m.name;
+      var interests = (m.interests || []).filter(Boolean);
+      var link = function (label, href) {
+        return href ? '<a class="link-btn" href="' + esc(href) + '"' + (href !== '#' ? ' target="_blank" rel="noopener"' : '') + '><span>' + label + '</span>' + ICON_UPRIGHT + '</a>' : '';
+      };
+      var links = link('Home', m.home) + link('ORCID', m.orcid);
+      var step = 0;
+      function rv(html) { step++; return '<div class="pf-item reveal" style="transition-delay:' + (120 + step * 90) + 'ms">' + html + '</div>'; }
+      return '<article class="profile' + (k % 2 ? ' flip' : '') + '">' +
+        '<div class="pf-photo-wrap reveal"><span class="pf-frame" aria-hidden="true"></span><div class="pf-photo">' +
+          (m.photo ? '<img src="' + esc(IMG + m.photo) + '" alt="' + esc(full) + '" loading="lazy" onerror="this.remove()">' : '') +
+        '</div></div>' +
+        '<div class="pf-text">' +
+          '<span class="pf-no reveal" aria-hidden="true">' + pad(k + 1) + '</span>' +
+          rv('<h2 class="pf-name">' + esc(full) + (m.degree ? '<span>' + esc(m.degree) + '</span>' : '') + '</h2>' +
+             '<p class="pf-affil">' + esc(m.affiliation) + '</p>') +
+          (m.major ? rv('<h3 class="pf-label">Major</h3><p class="pf-major">' + esc(m.major) + '</p>') : '') +
+          (interests.length ? rv('<h3 class="pf-label">Research Interests</h3><ul class="pf-list">' + interests.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>') : '') +
+          (links ? rv('<div class="links">' + links + '</div>') : '') +
+        '</div></article>';
+    }).join('');
+  }
   function renderMembers() {
+    if (/[?&]view=profile\b/.test(location.search)) return renderProfiles();
     $('#members-grid').innerHTML = DATA.members.map(function (m, k) {
       var link = function (label, href) {
         if (!href) return '';

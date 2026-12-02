@@ -117,7 +117,7 @@ window.MYSTER = {
       name: 'Wooin Lee', degree: 'Ph.D.',
       affiliation: 'College of Pharmacy, Seoul National University',
       major: 'Molecular Biopharmaceutics & Pharmacokinetics',
-      interests: [],
+      interests: ['Pharmacokinetics & Pharmacodynamics', 'PBPK modeling'],
       photo: 'members/wooin-lee.jpg',
       home: 'https://sites.google.com/view/wlabsnu/',
       orcid: 'https://orcid.org/0000-0001-7805-869X',
