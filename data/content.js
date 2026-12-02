@@ -98,7 +98,7 @@ window.MYSTER = {
     },
     { id: 'meeting-8', meeting: 8, date: '2024.12.05', title: '제8회 MYSTER 정기 모임' },
     { id: 'meeting-7', meeting: 7, date: '2023.11.24', title: '제7회 MYSTER 정기 모임' },
-    { id: 'meeting-6', meeting: 6, date: '2023.03.29', title: '제6회 MYSTER 정기 모임' },
+    { id: 'meeting-6', meeting: 6, date: '2023.03.29', title: '제6회 MYSTER 정기 모임', poster: 'notices/poster-2303.jpg' },
     { id: 'meeting-5', meeting: 5, date: '2022.12.12', title: '제5회 MYSTER 정기 모임', poster: 'notices/poster-2212.jpg' },
     { id: 'meeting-4', meeting: 4, date: '2022.09.21', title: '제4회 MYSTER 정기 모임', poster: 'notices/poster-2209.jpg' },
     { id: 'meeting-3', meeting: 3, date: '2022.06.08', title: '제3회 MYSTER 정기 모임', poster: 'notices/poster-2206.jpg' },
