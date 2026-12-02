@@ -464,3 +464,12 @@ main { flex: 1; }
 .nb-talk .s { font-size: 14px; color: var(--muted-62); }
 .nb-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--color-accent); }
 .empty-note { padding: 48px 0; text-align: center; font-size: 16px; color: var(--muted-60); border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); }
+.nb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; align-items: start; }
+.nb-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.nb-poster { padding: 0; border: 1px solid var(--color-divider); background: #ffffff; cursor: zoom-in; display: block; width: 100%; }
+.nb-poster:hover { border-color: var(--color-accent); }
+.nb-poster img { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .nb-grid { grid-template-columns: 1fr; }
+  .nb-poster { max-width: 280px; }
+}

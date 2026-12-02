@@ -135,6 +135,8 @@
     });
   }
   document.addEventListener('click', function (e) {
+    var pst = e.target.closest('[data-poster]');
+    if (pst) { e.preventDefault(); return openLightbox([{ src: pst.getAttribute('data-poster'), alt: pst.getAttribute('data-caption'), caption: pst.getAttribute('data-caption') }], 0); }
     var z = e.target.closest('.slot.zoomable');
     if (!z || e.target.closest('a')) return;
     var key = z.getAttribute('data-album');
@@ -304,7 +306,7 @@
   function koDate(s) { var d = parseDate(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + weekday(s) + ')'; }
   function noticeBody(n) {
     var m = n.meeting ? DATA.meetings.filter(function (x) { return x.no === n.meeting; })[0] : null;
-    if (!m) return '<p>' + esc(n.body) + '</p>';
+    if (!m) return withPoster(n, '<p>' + esc(n.body) + '</p>');
     var info = '<dl class="nb-info"><dt>일시</dt><dd>' + koDate(m.date) + ' ' + koTime(m.time) + '</dd>' +
       '<dt>장소</dt><dd>' + esc(m.venue || '추후 안내') + (m.online ? ' (온라인 병행)' : '') + (m.venueNote ? ' · ' + esc(m.venueNote) : '') + '</dd>' +
       (m.host ? '<dt>주관</dt><dd>' + esc(m.host) + '</dd>' : '') + '</dl>';
@@ -312,8 +314,15 @@
       return '<div class="nb-talk"><span class="n">' + pad(i + 1) + '</span><div><span class="t">' + esc(t.title || '제목 추후 안내') +
         (t.tentative ? '<span class="tag">예정</span>' : '') + '</span><span class="s">' + esc(t.speaker) + (t.affiliation ? ' · ' + esc(t.affiliation) : '') + '</span></div></div>';
     }).join('');
-    return (n.body ? '<p>' + esc(n.body) + '</p>' : '') + info + talks +
+    var main = (n.body ? '<p>' + esc(n.body) + '</p>' : '') + info + talks +
       '<a class="nb-more" href="' + ROOT + 'program/#y' + parseDate(m.date).getFullYear() + '"><span>Program에서 보기</span>' + ICON_RIGHT + '</a>';
+    return withPoster(n, main);
+  }
+  function withPoster(n, main) {
+    if (!n.poster) return main;
+    return '<div class="nb-grid"><div class="nb-main">' + main + '</div>' +
+      '<button type="button" class="nb-poster" data-poster="' + esc(IMG + n.poster) + '" data-caption="' + esc(n.title + ' 포스터') + '" aria-label="포스터 크게 보기">' +
+      '<img src="' + esc(IMG + n.poster) + '" alt="' + esc(n.title + ' 포스터') + '" onerror="this.parentNode.remove()"></button></div>';
   }
   function renderNotices() {
     $('#notice-list').innerHTML = DATA.notices.map(function (n, i) {

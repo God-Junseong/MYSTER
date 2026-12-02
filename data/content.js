@@ -21,34 +21,34 @@ window.MYSTER = {
   meetings: [
     {
       no: 1, title: 'Kickoff Meeting', date: '2020-04-21', time: '16:00',
-      venue: '화상회의 (Remotemeeting) · 가톨릭대 성의교정', attendees: 20,
+      venue: '가톨릭대 성의교정 본관 6층 618호 세미나실', online: true, attendees: 20,
       talks: [
         { speaker: '정유성', affiliation: '서울대', title: 'Rationalized model selection in physiologically-based pharmacokinetic modeling: Theoretical basis on the rate of tissue distribution' },
         { speaker: '임동석', affiliation: '가톨릭대', title: 'Debate on Vz and Vdss' },
       ],
     },
     {
-      no: 2, date: '2020-06-30', time: '16:00', venue: '화상회의 (Zoom)', attendees: 20,
+      no: 2, date: '2020-06-30', time: '16:00', venue: '가톨릭대 성의교정 본관 6층 618호 세미나실', online: true, attendees: 20,
       talks: [
         { speaker: '이우열', affiliation: '연세대', title: 'Methodological aspect of TMDD modeling for the first-in-human dose extrapolation from preclinical data' },
         { speaker: '배균섭', affiliation: '울산대, 서울아산병원', title: 'sasLM R package and bioequivalence data analysis' },
       ],
     },
     {
-      no: 3, date: '2022-06-08', time: '16:00', venue: '서울대학교 약학대학 하나홀', online: true, attendees: 30,
+      no: 3, date: '2022-06-08', time: '16:00', venue: '서울대학교 약학대학 143동 101호 (하나홀)', online: true, attendees: 30,
       talks: [
         { speaker: '배형찬', affiliation: '서울약대', title: 'Modeling of equilibrium dialysis for improved estimation of plasma protein binding of drugs and its application to other matrices' },
         { speaker: '차준석', affiliation: '연세의대', title: '오토파지 신호전달경로 모델링' },
       ],
     },
     {
-      no: 4, date: '2022-09-21', time: '16:00', venue: '가톨릭대학교 성의교정 옴니버스파크 L003', online: true, attendees: 25,
+      no: 4, date: '2022-09-21', time: '16:00', venue: '가톨릭대학교 의과대학 옴니버스파크 로비층 L003', online: true, attendees: 25,
       talks: [
         { speaker: '최수인', affiliation: '가톨릭의대', title: 'Tips on Use of Correct Verb Tenses for Non-Native English-speaking Researchers in Scientific Paper' },
       ],
     },
     {
-      no: 5, date: '2022-12-12', time: '16:00', venue: '서울아산병원 동관 7세미나실', online: true, attendees: 20,
+      no: 5, date: '2022-12-12', time: '16:00', venue: '서울아산병원 동관 6층 7세미나실', online: true, attendees: 20,
       talks: [
         { speaker: '배균섭', affiliation: '울산의대', title: '2x2 Table 분석' },
         { speaker: '임동석', affiliation: '가톨릭의대', title: '학회에서 들을 수 없는 교육과 창업 이야기' },
@@ -88,7 +88,8 @@ window.MYSTER = {
   ],
 
   /* 공지사항: 위에 있을수록 최신 글입니다. 번호(No.)는 자동으로 매겨집니다.
-   * meeting: 회차를 적으면 그 모임의 일시·장소·발표 목록이 본문에 자동으로 붙습니다(제목·본문은 직접 적어도 됩니다). */
+   * meeting: 회차를 적으면 그 모임의 일시·장소·발표 목록이 본문에 자동으로 붙습니다(제목·본문은 직접 적어도 됩니다).
+   * poster: 포스터 이미지 경로(assets/img/ 기준). 공지를 펼치면 오른쪽에 보이고, 누르면 크게 볼 수 있습니다. */
   notices: [
     {
       id: 'meeting-9', meeting: 9, date: '2026.12.01',
@@ -98,11 +99,11 @@ window.MYSTER = {
     { id: 'meeting-8', meeting: 8, date: '2024.12.05', title: '제8회 MYSTER 정기 모임' },
     { id: 'meeting-7', meeting: 7, date: '2023.11.24', title: '제7회 MYSTER 정기 모임' },
     { id: 'meeting-6', meeting: 6, date: '2023.03.29', title: '제6회 MYSTER 정기 모임' },
-    { id: 'meeting-5', meeting: 5, date: '2022.12.12', title: '제5회 MYSTER 정기 모임' },
-    { id: 'meeting-4', meeting: 4, date: '2022.09.21', title: '제4회 MYSTER 정기 모임' },
-    { id: 'meeting-3', meeting: 3, date: '2022.06.08', title: '제3회 MYSTER 정기 모임' },
-    { id: 'meeting-2', meeting: 2, date: '2020.06.30', title: '제2회 MYSTER 정기 모임' },
-    { id: 'meeting-1', meeting: 1, date: '2020.04.21', title: 'MYSTER 2020 Kickoff Meeting' },
+    { id: 'meeting-5', meeting: 5, date: '2022.12.12', title: '제5회 MYSTER 정기 모임', poster: 'notices/poster-2212.jpg' },
+    { id: 'meeting-4', meeting: 4, date: '2022.09.21', title: '제4회 MYSTER 정기 모임', poster: 'notices/poster-2209.jpg' },
+    { id: 'meeting-3', meeting: 3, date: '2022.06.08', title: '제3회 MYSTER 정기 모임', poster: 'notices/poster-2206.jpg' },
+    { id: 'meeting-2', meeting: 2, date: '2020.06.30', title: '제2회 MYSTER 정기 모임', poster: 'notices/poster-2006.jpg' },
+    { id: 'meeting-1', meeting: 1, date: '2020.04.21', title: 'MYSTER 2020 Kickoff Meeting', poster: 'notices/poster-2004.jpg' },
   ],
 
   /* 교수진: photo는 assets/img/ 기준 경로, home/orcid는 링크 주소입니다. */
