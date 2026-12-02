@@ -293,7 +293,6 @@
           (m.photo ? '<img src="' + esc(IMG + m.photo) + '" alt="' + esc(full) + '" loading="lazy" onerror="this.remove()">' : '') +
         '</div></div>' +
         '<div class="pf-text">' +
-          '<span class="pf-no reveal" aria-hidden="true">' + pad(k + 1) + '</span>' +
           rv('<h2 class="pf-name">' + esc(full) + (m.degree ? '<span>' + esc(m.degree) + '</span>' : '') + '</h2>' +
              '<p class="pf-affil">' + esc(m.affiliation) + '</p>') +
           (m.major ? rv('<h3 class="pf-label">Major</h3><p class="pf-major">' + esc(m.major) + '</p>') : '') +
