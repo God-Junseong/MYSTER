@@ -56,10 +56,11 @@
 
   /* ---------- image slots ---------- */
   function photoSrc(p) { return typeof p === 'string' ? p : (p && p.src) || ''; }
-  function slot(photo, alt, cls) {
+  function slot(photo, alt, cls, albumKey, idx) {
     var src = photoSrc(photo);
     var fit = photo && photo.fit === 'contain' ? ' contain' : '';
-    return '<div class="slot' + fit + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(alt) + '">' +
+    var data = albumKey != null ? ' data-album="' + esc(albumKey) + '" data-index="' + idx + '"' : '';
+    return '<div class="slot' + fit + (cls ? ' ' + cls : '') + '"' + data + ' role="img" aria-label="' + esc(alt) + '">' +
       (src ? '<img src="' + esc(IMG + src) + '" alt="' + esc(alt) + '" loading="lazy">' : '') + '</div>';
   }
   function wireImages() {
@@ -72,32 +73,75 @@
     });
   }
 
-  /* ---------- lightbox ---------- */
-  var box;
-  function openLightbox(src, caption) {
+  /* ---------- lightbox: popup with prev/next within the same album ---------- */
+  var box, lbList = [], lbIndex = 0, lastFocus = null;
+  function lbRender() {
+    var item = lbList[lbIndex], many = lbList.length > 1;
+    var img = box.querySelector('.lb-img');
+    img.src = item.src; img.alt = item.alt;
+    box.querySelector('.lb-cap').textContent = item.caption;
+    box.querySelector('.lb-count').textContent = many ? (lbIndex + 1) + ' / ' + lbList.length : '';
+    box.querySelectorAll('.lb-nav').forEach(function (b) { b.hidden = !many; });
+  }
+  function lbStep(d) { if (lbList.length > 1) { lbIndex = (lbIndex + d + lbList.length) % lbList.length; lbRender(); } }
+  function openLightbox(list, index) {
     if (!box) {
       box = document.createElement('div');
       box.className = 'lightbox';
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-modal', 'true');
-      box.innerHTML = '<button type="button" aria-label="닫기">×</button><img alt=""><p></p>';
-      box.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') closeLightbox(); });
+      box.hidden = true;
+      box.innerHTML =
+        '<div class="lb-panel" role="dialog" aria-modal="true" aria-label="사진 보기" tabindex="-1">' +
+        '<div class="lb-stage"><img class="lb-img" alt="">' +
+        '<button type="button" class="lb-nav lb-prev" aria-label="이전 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>' +
+        '<button type="button" class="lb-nav lb-next" aria-label="다음 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>' +
+        '<div class="lb-bar"><span class="lb-cap"></span><span class="lb-count"></span>' +
+        '<button type="button" class="lb-close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>';
+      box.addEventListener('click', function (e) {
+        if (e.target.closest('.lb-prev')) return lbStep(-1);
+        if (e.target.closest('.lb-next')) return lbStep(1);
+        if (e.target.closest('.lb-close') || !e.target.closest('.lb-panel')) closeLightbox();
+      });
+      var x0 = null;
+      box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) lbStep(dx < 0 ? 1 : -1);
+      });
       document.body.appendChild(box);
     }
-    box.querySelector('img').src = src;
-    box.querySelector('img').alt = caption || '';
-    box.querySelector('p').textContent = caption || '';
+    lbList = list; lbIndex = index || 0;
+    lastFocus = document.activeElement;
+    lbRender();
     box.hidden = false;
     document.body.style.overflow = 'hidden';
-    box.querySelector('button').focus();
+    box.querySelector('.lb-panel').focus();
   }
-  function closeLightbox() { if (box) { box.hidden = true; document.body.style.overflow = ''; } }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLightbox(); closeMenu(); } });
+  function closeLightbox() {
+    if (!box || box.hidden) return;
+    box.hidden = true; document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (box && !box.hidden) {
+      if (e.key === 'ArrowLeft') lbStep(-1);
+      if (e.key === 'ArrowRight') lbStep(1);
+    }
+    if (e.key === 'Escape') { closeLightbox(); closeMenu(); }
+  });
+  function albumList(al) {
+    return (al.photos || []).map(function (ph, i) {
+      return { src: IMG + photoSrc(ph), alt: al.date + ' ' + al.title + ' 사진 ' + (i + 1), caption: al.date + ' · ' + al.title };
+    });
+  }
   document.addEventListener('click', function (e) {
-    var z = e.target.closest('.slot.zoomable, [data-full]');
+    var z = e.target.closest('.slot.zoomable');
     if (!z || e.target.closest('a')) return;
+    var key = z.getAttribute('data-album');
+    var al = key && ALBUMS.filter(function (a) { return a.key === key; })[0];
+    if (al) return openLightbox(albumList(al), +z.getAttribute('data-index') || 0);
     var img = z.querySelector('img');
-    if (img) openLightbox(img.src, img.alt);
+    if (img) openLightbox([{ src: img.src, alt: img.alt, caption: img.alt }], 0);
   });
 
   /* ---------- mobile menu ---------- */
@@ -154,7 +198,7 @@
       if (!p) return '<div class="slot' + (cls ? ' ' + cls : '') + '"></div>';
       var cap = '<a class="caption" href="' + ROOT + 'gallery/#album-' + esc(p.al.key) + '"><span>' +
         esc(p.al.date) + ' · ' + esc(p.al.title) + '</span>' + ICON_RIGHT + '</a>';
-      return slot(p.al.photos[p.i], p.al.date + ' ' + p.al.title + ' 사진 ' + (p.i + 1), cls).replace(/<\/div>$/, cap + '</div>');
+      return slot(p.al.photos[p.i], p.al.date + ' ' + p.al.title + ' 사진 ' + (p.i + 1), cls, p.al.key, p.i).replace(/<\/div>$/, cap + '</div>');
     }
     $('#home-gallery').innerHTML = feat(picks[0], 'feat-main') + '<div class="feat-stack">' + feat(picks[1]) + feat(picks[2]) + '</div>';
   }
@@ -303,7 +347,7 @@
       return '<section class="album" id="album-' + esc(al.key) + '">' +
         '<div class="album-head"><span class="date">' + esc(al.date) + '</span><span class="title">' + esc(al.title) + '</span></div>' +
         '<div class="album-grid">' + al.photos.map(function (p, i) {
-          return slot(p, al.date + ' ' + al.title + ' 사진 ' + (i + 1));
+          return slot(p, al.date + ' ' + al.title + ' 사진 ' + (i + 1), '', al.key, i);
         }).join('') + '</div></section>';
     }).join('');
   }

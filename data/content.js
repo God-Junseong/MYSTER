@@ -121,5 +121,9 @@ window.MYSTER = {
    * 예) { key: '2412', date: '2024.12', title: '제8회 정기 모임', photos: ['gallery/2412-1.jpg', 'gallery/2412-2.jpg'] },
    */
   albums: [
+    { key: '2303', date: '2023.03', title: '제6회 정기 모임', photos: ['gallery/2303-1.jpg'] },
+    { key: '2212', date: '2022.12', title: '제5회 정기 모임', photos: ['gallery/2212-1.jpg'] },
+    { key: '2209', date: '2022.09', title: '제4회 정기 모임', photos: ['gallery/2209-1.jpg'] },
+    { key: '2004', date: '2020.04', title: '제1회 정기 모임 · Kickoff', photos: ['gallery/2004-1.jpg'] },
   ],
 };
